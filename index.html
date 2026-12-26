@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101114">
+  <title>uncensoredai</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="app">
+    <header><div class="mark">U</div><div><h1>uncensoredai</h1><p>Trợ lý AI</p></div><button id="clear" class="ghost" type="button">Xóa chat</button></header>
+    <section id="chat" class="chat" aria-live="polite">
+      <div class="welcome"><h2>Xin chào 👋</h2><p>Bạn muốn trò chuyện về điều gì?</p></div>
+    </section>
+    <form id="form" class="composer">
+      <textarea id="message" rows="1" maxlength="6000" placeholder="Nhập tin nhắn..." required></textarea>
+      <button id="send" type="submit" aria-label="Gửi">➤</button>
+    </form>
+    <p class="note">Câu trả lời do AI tạo ra có thể chưa chính xác.</p>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
