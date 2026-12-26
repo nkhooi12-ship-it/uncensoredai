@@ -4,14 +4,6 @@ import OpenAI from "openai";
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
-
-const required = ["AI_BASE_URL", "AI_API_KEY", "AI_MODEL"];
-const missing = required.filter((key) => !process.env[key]);
-if (missing.length) {
-  console.error(`Missing environment variables: ${missing.join(", ")}`);
-  process.exit(1);
-}
 
 const client = new OpenAI({
   baseURL: process.env.AI_BASE_URL,
@@ -20,27 +12,36 @@ const client = new OpenAI({
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const messages = req.body?.messages;
-    if (!Array.isArray(messages) || messages.length === 0 ||
-        messages.length > 30 ||
-        messages.some(m => !["user", "assistant"].includes(m.role) ||
-          typeof m.content !== "string" || m.content.length > 6000)) {
-      return res.status(400).json({ error: "Tin nhắn không hợp lệ." });
+    const messages = req.body.messages;
+
+    if (!Array.isArray(messages)) {
+      return res.status(400).json({ error: "Tin nhắn không hợp lệ" });
     }
 
-    const completion = await client.chat.completions.create({
-      model: process.env.AI_MODEL,
+    const response = await client.chat.completions.create({
+      model: process.env.AI_MODEL || "uncensored",
       messages
     });
 
-    res.json({ reply: completion.choices?.[0]?.message?.content ?? "" });
-  } catch (error) {
-    console.error("Chat API error:", error?.message || error);
-    res.status(502).json({
-      error: "Không gọi được AI. Hãy kiểm tra API key, model và endpoint."
+    res.json({
+      reply: response.choices[0].message.content
     });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ error: "Lỗi kết nối AI" });
   }
 });
 
-const port = Number(process.env.PORT || 3000);
-app.listen(port, () => console.log(`uncensoredai is running on port ${port}`));
+app.get("/", (req, res) => {
+  res.sendFile(process.cwd() + "/index.html");
+});
+
+app.get("/app.js", (req, res) => {
+  res.sendFile(process.cwd() + "/app.js");
+});
+
+app.get("/style.css", (req, res) => {
+  res.sendFile(process.cwd() + "/style.css");
+});
+
+app.listen(process.env.PORT || 3000);
